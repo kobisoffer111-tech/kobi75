@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.data/
+.env*
+!.env.example
+public/pdf.worker.min.mjs
+preview-dist/
+e2e/out/
+next-env.d.ts
+*.tsbuildinfo

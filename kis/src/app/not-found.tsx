@@ -1,0 +1,1 @@
+export default function NotFound() { return <main className="min-h-dvh grid place-items-center p-6 text-center"><div><h1 className="text-2xl">העמוד לא נמצא</h1><p className="mt-4"><a className="btn btn-main" href="/">חזרה לכיס</a></p></div></main>; }
