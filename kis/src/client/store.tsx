@@ -57,7 +57,7 @@ export function StoreProvider({ children, empty }: { children: ReactNode; empty:
     const q = await loadQueue(); if (!q.length) return;
     const left: Tx[] = [];
     for (const t of q) try { const { createdAt, ...rest } = t; void createdAt; await request("POST", "c/transactions", rest); } catch (e) { if (e instanceof ApiError && e.status === 400) toast(`רישום "${t.merchant}" נדחה: ${e.message}`, "bad"); else left.push(t); }
-    await saveQueue(left); setQueue(left); if (left.length < q.length) { etag.current = null; toast(`${q.length - left.length} רישומים סונכרנו`); }
+    await saveQueue(left); setQueue(left); if (left.length < q.length) { etag.current = null; toast(q.length - left.length === 1 ? "הרישום שנשמר במכשיר סונכרן" : `${q.length - left.length} רישומים סונכרנו`); }
   }, [toast]);
   const loadOffline = useCallback(async () => {
     setOffline(true); const c = await loadSnapshot();
@@ -84,6 +84,8 @@ export function StoreProvider({ children, empty }: { children: ReactNode; empty:
   }, [loadOffline, onLocked, refresh]);
   useEffect(() => { void enter(); if ("serviceWorker" in navigator && !PREVIEW && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {}); }, [enter]);
 
+  useEffect(() => { window.scrollTo(0, 0); }, [phase]);
+
   const lock = useCallback(async () => { if (state.demo) { toast("אין נעילה במצב דמו"); return; } try { await request("POST", "auth/lock"); } catch { /* הנעילה בשרת תקרה לבד לפי זמן */ } onLocked(); }, [onLocked, state.demo, toast]);
   // נעילה אחרי חוסר פעילות, וגם כשחוזרים לאפליקציה אחרי זמן ברקע
   useEffect(() => {
@@ -104,7 +106,7 @@ export function StoreProvider({ children, empty }: { children: ReactNode; empty:
     catch (e) { if (e instanceof ApiError && e.status === 0) { const q = [...(await loadQueue()), t]; await saveQueue(q); setQueue(q); setOffline(true); setState((s) => ({ ...s, transactions: [...s.transactions, t] })); toast("נשמר במכשיר. יסונכרן כשיחזור החיבור"); return true; } if (e instanceof ApiError && e.status === 423) onLocked(); toast(e instanceof Error ? e.message : "השמירה נכשלה", "bad"); return false; }
   }, [onLocked, refresh, toast]);
   const settings = useCallback((p: Partial<Settings>) => { if (p.theme) applyTheme(p.theme); return act(() => request("PATCH", "settings", p)); }, [act]);
-  const logout = useCallback(async () => { try { await request("POST", "auth/logout"); } finally { await clearOffline(); etag.current = null; setState(empty); setHiddenNow(null); await enter(); } }, [empty, enter]);
+  const logout = useCallback(async () => { try { await request("POST", "auth/logout"); } finally { await clearOffline(); etag.current = null; setState(empty); setHiddenNow(null); setFilter({}); setPeriod(makePeriod("month", 0, todayIL())); if (location.hash) location.hash = "/overview"; await enter(); } }, [empty, enter]);
 
   const calc = useMemo(() => { const ctx = makeCtx(state, today), o = overview(ctx); return { ctx, o, cats: categoryMap(state.categories), alerts: visibleAlerts(ctx, computeAlerts(ctx, o)) }; }, [state, today]);
   const value: Store = { phase, auth, state, today, ...calc, offline, savedAt, queued: queue.length, hidden: hiddenNow ?? state.settings.hideAmounts, toggleHidden: () => setHiddenNow(!(hiddenNow ?? state.settings.hideAmounts)), period, setPeriod, filter, setFilter, fullFilter: { ...filter, from: period.from, to: period.to }, refresh, api, act, addTx, settings, toast, toasts, lock, logout, enter };

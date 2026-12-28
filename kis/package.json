@@ -14,6 +14,7 @@
     "keys": "node scripts/generate-keys.mjs",
     "predev": "node scripts/copy-worker.mjs",
     "prebuild": "node scripts/copy-worker.mjs",
+    "preview": "node scripts/build-preview.mjs",
     "schema": "tsx scripts/schema.ts"
   },
   "dependencies": {

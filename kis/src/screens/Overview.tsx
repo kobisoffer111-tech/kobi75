@@ -65,11 +65,10 @@ export function OverviewScreen() {
       <Fact label="נחסך החודש" v={m.saved} sub={<>{m.savingsRate}% מההכנסה{t ? <>, יעד <Money v={t} round /></> : ""}</>} onClick={() => go("budget")} />
     </div>
     {t > 0 && <Meter pct={(m.saved * 100) / t} tone="pos" label="חיסכון מול היעד החודשי" />}
-    <HealthList />
   </div><div className="lg:pt-0">
     {alerts.length > 0 && <Section title="דורש תשומת לב" className="lg:!pt-3" action={alerts.length > 3 && <button type="button" className="text-accent-ink font-semibold h-9" onClick={() => open({ t: "alerts" })}>כל ההתראות ({alerts.length})</button>}><ul>{alerts.slice(0, 3).map((a) => <AlertRow key={a.id} a={a} onGo={() => a.txIds?.length ? open({ t: "txlist", title: a.title, ids: a.txIds }) : go(a.section as Screen)} />)}</ul></Section>}
     {nextCharges.length > 0 && <Section title="חיובי אשראי קרובים"><ul className="divide-y divide-line">{nextCharges.map((c) => <li key={c.accountId + c.date}><button type="button" className="w-full flex items-center justify-between py-3 text-start" onClick={() => open({ t: "txlist", title: `${ctx.accounts.get(c.accountId)?.name}, ${longDay(c.date)}`, ids: c.txIds })}><span>{ctx.accounts.get(c.accountId)?.name}<span className="block text-sm text-ink3">{longDay(c.date)}{c.estimated ? ", לפי מה שידוע" : ""}</span></span><Money v={-c.amount} className="num font-semibold" /></button></li>)}</ul></Section>}
-    </div>
+    <HealthList /></div>
     <div className="lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-x-14 lg:border-t lg:border-line lg:mt-6"><div><FlowChart /><IncomeChart /></div><div className="border-t border-line lg:border-t-0 pt-3"><FilterBar /><CategoryBars rows={rows} /><SavingsChart /></div></div>
   </div>;
 }

@@ -12,6 +12,6 @@ export function health(ctx: Ctx, o: Overview): Health[] {
   const u = cardUse(ctx, o.charges).filter((x) => x.limit), lim = sum(u.map((x) => x.limit!));
   if (lim) { const p = pct(sum(u.map((x) => x.used)), lim); out.push({ id: "credit", label: "ניצול אשראי", value: `${p}%`, level: lv(p <= 40, p <= 75), why: "מכל המסגרות יחד, כולל תשלומים עתידיים. טוב: עד 40%" }); }
   const spend = avg(h.map((m) => m.spend));
-  if (o.balance && spend > 0) { const liquid = o.balance.amount + sum(ctx.state.accounts.filter((a) => a.type === "savings" && !a.archived).map((a) => balanceOf(ctx, a.id)?.amount ?? 0)) - o.outstanding, m = Math.max(0, Math.floor((liquid * 10) / spend) / 10); out.push({ id: "cushion", label: "כרית ביטחון", value: m === 1 ? "חודש" : `${m} חודשים`, level: lv(m >= 3, m >= 1), why: "כמה חודשי הוצאה מכסים היתרה והחסכונות שרשמת, אחרי האשראי הפתוח. טוב: 3 ומעלה" }); }
+  if (o.balance && spend > 0) { const liquid = o.balance.amount + sum(ctx.state.accounts.filter((a) => a.type === "savings" && !a.archived).map((a) => balanceOf(ctx, a.id)?.amount ?? 0)) - o.outstanding, m = Math.max(0, Math.floor((liquid * 10) / spend) / 10); out.push({ id: "cushion", label: "כרית ביטחון", value: m < 1 ? "פחות מחודש" : m === 1 ? "חודש" : `${m} חודשים`, level: lv(m >= 3, m >= 1), why: "כמה חודשי הוצאה מכסים היתרה והחסכונות שרשמת, אחרי האשראי הפתוח. טוב: 3 ומעלה" }); }
   return out;
 }

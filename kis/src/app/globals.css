@@ -17,7 +17,7 @@
   color-scheme: light;
   --bg: #f4f5fb; --surface: #ffffff; --raised: #e9ebf7; --line: #dcdff0; --ink: #0c1133; --ink2: #4b5279; --ink3: #666d94;
   --accent: #4b4ddb; --accent-ink: #3f41c6; --accent-soft: #e6e7fc; --btn: #4b4ddb; --pos: #00744f; --pos-mark: #00a37a; --neg: #b8322f; --neg-soft: #fbe7e6; --warn: #8a5a00;
-  --pocket: #171d50; --pocket-hi: #1f2768; --stitch: #6168c9; --card1: #e6e7fb; --card2: #6163ea; --card3: #0f6f5c;
+  --pocket: #171d50; --pocket-hi: #1f2768; --stitch: #6168c9; --card1: #cdd0f9; --card2: #6163ea; --card3: #0f6f5c;
 }
 @theme inline {
   --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-line: var(--line); --color-ink: var(--ink); --color-ink2: var(--ink2); --color-ink3: var(--ink3);
