@@ -43,6 +43,8 @@ function applyTheme(t: Settings["theme"]) {
   const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#080b1a" : "#f4f5fb");
+  // העדפת תצוגה בלבד, כדי שהטעינה הבאה לא תהבהב בצבע הלא נכון
+  if (!PREVIEW) document.cookie = `kis_theme=${dark ? "dark" : "light"}; path=/; max-age=31536000; samesite=lax`;
 }
 
 export function StoreProvider({ children, empty }: { children: ReactNode; empty: AppState }) {
@@ -106,7 +108,7 @@ export function StoreProvider({ children, empty }: { children: ReactNode; empty:
     catch (e) { if (e instanceof ApiError && e.status === 0) { const q = [...(await loadQueue()), t]; await saveQueue(q); setQueue(q); setOffline(true); setState((s) => ({ ...s, transactions: [...s.transactions, t] })); toast("נשמר במכשיר. יסונכרן כשיחזור החיבור"); return true; } if (e instanceof ApiError && e.status === 423) onLocked(); toast(e instanceof Error ? e.message : "השמירה נכשלה", "bad"); return false; }
   }, [onLocked, refresh, toast]);
   const settings = useCallback((p: Partial<Settings>) => { if (p.theme) applyTheme(p.theme); return act(() => request("PATCH", "settings", p)); }, [act]);
-  const logout = useCallback(async () => { try { await request("POST", "auth/logout"); } finally { await clearOffline(); etag.current = null; setState(empty); setHiddenNow(null); setFilter({}); setPeriod(makePeriod("month", 0, todayIL())); if (location.hash) location.hash = "/overview"; await enter(); } }, [empty, enter]);
+  const logout = useCallback(async () => { try { await request("POST", "auth/logout"); } finally { await clearOffline(); etag.current = null; setState(empty); setHiddenNow(null); setFilter({}); setPeriod(makePeriod("month", 0, todayIL())); if (location.hash) location.hash = "overview"; await enter(); } }, [empty, enter]);
 
   const calc = useMemo(() => { const ctx = makeCtx(state, today), o = overview(ctx); return { ctx, o, cats: categoryMap(state.categories), alerts: visibleAlerts(ctx, computeAlerts(ctx, o)) }; }, [state, today]);
   const value: Store = { phase, auth, state, today, ...calc, offline, savedAt, queued: queue.length, hidden: hiddenNow ?? state.settings.hideAmounts, toggleHidden: () => setHiddenNow(!(hiddenNow ?? state.settings.hideAmounts)), period, setPeriod, filter, setFilter, fullFilter: { ...filter, from: period.from, to: period.to }, refresh, api, act, addTx, settings, toast, toasts, lock, logout, enter };

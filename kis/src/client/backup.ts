@@ -1,3 +1,4 @@
+import { PREVIEW } from "./backend";
 import { categoryMap } from "../lib/categories";
 import { INSTITUTIONS, KIND_LABELS, STATUS_LABELS, type AppState } from "../lib/types";
 /** גיבוי מוצפן בדפדפן: PBKDF2-SHA256 (600,000 סבבים) ו-AES-256-GCM. הסיסמה לא נשלחת לשרת. */
@@ -17,6 +18,7 @@ export function toCsv(s: AppState): string {
   return "\ufeff" + [head, ...[...s.transactions].sort((a, b) => (a.purchaseDate < b.purchaseDate ? 1 : -1)).map((t) => { const a = acc.get(t.accountId); return [t.purchaseDate, t.postingDate, t.billingDate, t.merchant, m(t.amount), m(t.origAmount), t.origCurrency ?? "ILS", cats.get(t.categoryId ?? "other")?.name, KIND_LABELS[t.kind], STATUS_LABELS[t.status], a?.name, a && INSTITUTIONS[a.institution], t.instNo, t.instTotal, t.note]; })].map((r) => r.map(q).join(",")).join("\r\n");
 }
 export async function saveFile(name: string, text: string, type: string) {
+  if (PREVIEW) throw new Error("הורדת קבצים לא זמינה בתצוגה המקדימה. היא עובדת בגרסה המותקנת");
   const f = new File([text], name, { type });
   if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if ((e as Error).name === "AbortError") return; } }
   const u = URL.createObjectURL(f), a = document.createElement("a"); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10_000);

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import * as XLSX from "@e965/xlsx";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 const dir = mkdtempSync(join(tmpdir(), "kis-e2e-")), PORT = 4300, URL_ = `http://localhost:${PORT}`, PW = "correct horse 75";
-const srv = spawn("node_modules/.bin/next", ["start", "-p", PORT], { env: { ...process.env, DATABASE_URL: "", KIS_DATA_DIR: join(dir, "db"), KIS_ENCRYPTION_KEY: randomBytes(32).toString("base64"), KIS_SETUP_CODE: "e2e-code", CRON_SECRET: "cron-e2e", NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "ignore", "inherit"] });
+const srv = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", PORT], { env: { ...process.env, DATABASE_URL: "", KIS_DATA_DIR: join(dir, "db"), KIS_ENCRYPTION_KEY: randomBytes(32).toString("base64"), KIS_SETUP_CODE: "e2e-code", CRON_SECRET: "cron-e2e", NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "ignore", "inherit"] });
 for (let i = 0; i < 60; i++) { try { if ((await fetch(`${URL_}/api/health`)).ok) break; } catch { /* עולה */ } await new Promise((r) => setTimeout(r, 250)); }
 
 const day = (n) => { const d = new Date(Date.now() + n * 864e5); return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(d); };
